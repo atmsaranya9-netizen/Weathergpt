@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast | WeatherGPT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #edf8ff;
+            color: #183650;
+        }
+        header {
+            background: #d9efff;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #c2e3f8;
+        }
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #164b70;
+        }
+        .logo span {
+            color: #168fc9;
+        }
+        .back-btn {
+            text-decoration: none;
+            color: #087eaf;
+            border: 1px solid #159bd0;
+            padding: 11px 20px;
+            border-radius: 7px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 45px auto;
+            text-align: center;
+        }
+        h1 {
+            color: #174665;
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+        .description {
+            color: #55758e;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+        .search-panel {
+            background: white;
+            padding: 30px;
+            border: 1px solid #c5e4f7;
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+        .search-panel h2 {
+            color: #174665;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 55%;
+            padding: 14px;
+            border: 1px solid #9dcde9;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #f4faff;
+        }
+        button {
+            padding: 14px 22px;
+            background: #159bd0;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        button:hover {
+            background: #087eaf;
+        }
+        #message {
+            margin-top: 18px;
+            color: #168fc9;
+        }
+        .forecast-heading {
+            color: #174665;
+            font-size: 27px;
+            margin-bottom: 25px;
+        }
+        #cityName {
+            color: #168fc9;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+        .forecast-card {
+            background: white;
+            border: 1px solid #c5e4f7;
+            border-radius: 18px;
+            padding: 25px 15px;
+            min-height: 260px;
+            box-shadow: 0 5px 18px #8bbbd522;
+            transition: 0.3s;
+        }
+        .forecast-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px #8bbbd544;
+        }
+        .forecast-card h3 {
+            color: #174665;
+            margin-bottom: 18px;
+        }
+        .weather-icon {
+            font-size: 43px;
+            margin-bottom: 15px;
+        }
+        .forecast-card p {
+            color: #55758e;
+            margin: 12px 0;
+            font-size: 14px;
+        }
+        .forecast-card strong {
+            color: #168fc9;
+        }
+        footer {
+            background: #d9efff;
+            padding: 22px;
+            text-align: center;
+            color: #55758e;
+            margin-top: 60px;
+        }
+        @media(max-width: 900px) {
+            .forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media(max-width: 550px) {
+            .forecast-grid {
+                grid-template-columns: 1fr;
+            }
+            input {
+                width: 100%;
+                margin-bottom: 12px;
+            }
+            header {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">Weather<span>GPT</span></div>
+    <a href="dashboard.html" class="back-btn" id="backBtn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+    <h1>Weather Forecasting</h1>
+    <p class="description">
+        Explore upcoming weather conditions and temperature
+        forecasts for your selected location.
+    </p>
+    <div class="search-panel">
+    <h2>Selected Location Weather</h2>
+    <p id="message">Loading forecast...</p>
+     </div>
+    <h2 class="forecast-heading">7-Day Weather Forecast</h2>
+    <h3 id="cityName"></h3>
+    <div class="forecast-grid" id="forecastGrid"></div>
+</div>
+<footer>
+    © 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+async function getForecast() {
+    const message = document.getElementById("message");
+    const grid = document.getElementById("forecastGrid");
+    const cityName = document.getElementById("cityName");
+    const backBtn = document.getElementById("backBtn");
+    // GET LOCATION FROM DASHBOARD URL
+    const params = new URLSearchParams(window.location.search);
+    const location = {
+        name: params.get("name"),
+        area: params.get("area") || "",
+        country: params.get("country") || "",
+        latitude: params.get("latitude"),
+        longitude: params.get("longitude")
+    };
+    // BACK TO DASHBOARD WITH SAME LOCATION
+    backBtn.href = "dashboard.html?" + params.toString();
+    // VALIDATE LOCATION
+    if (
+        !location.name ||
+        location.latitude === null ||
+        location.longitude === null ||
+        !Number.isFinite(Number(location.latitude)) ||
+        !Number.isFinite(Number(location.longitude))
+    ) {
+        message.innerText =
+            "Please select a location from Dashboard first.";
+        return;
+    }
+    const lat = Number(location.latitude);
+    const lon = Number(location.longitude);
+    message.innerText = "Loading " + location.name + " forecast...";
+    grid.innerHTML = "";
+    cityName.innerText =
+        "📍 " + location.name + ", " +
+        (location.area || location.country);
+    try {
+        const weatherURL =
+            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto`;
+        const response = await fetch(weatherURL);
+        if (!response.ok) {
+            throw new Error("Forecast loading failed");
+        }
+        const weatherData = await response.json();
+        if (!weatherData.daily) {
+            message.innerText = "Forecast data unavailable.";
+            return;
+        }
+        message.innerText =
+            "7-day forecast loaded successfully!";
+        const daily = weatherData.daily;
+        for (let i = 0; i < daily.time.length; i++) {
+            const date = new Date(daily.time[i] + "T00:00:00");
+            const day = date.toLocaleDateString("en-IN", {
+                weekday: "long"
+            });
+            const icon = getWeatherIcon(daily.weather_code[i]);
+            const condition = getWeatherCondition(daily.weather_code[i]);
+            const rain = daily.precipitation_probability_max[i];
+            const card = document.createElement("div");
+            card.className = "forecast-card";
+            card.innerHTML = `
+                <h3>${day}</h3>
+                <div class="weather-icon">${icon}</div>
+                <strong>${condition}</strong>
+                <p>🌡️ Max: ${daily.temperature_2m_max[i]} °C</p>
+                <p>❄️ Min: ${daily.temperature_2m_min[i]} °C</p>
+                <p>🌧️ Rain: ${rain ?? "N/A"}%</p>
+            `;
+            grid.appendChild(card);
+        }
+    } catch (error) {
+        message.innerText =
+            "Unable to load forecast. Check your internet connection.";
+        console.log(error);
+    }
+}
+// WEATHER CONDITION
+function getWeatherCondition(code) {
+    if (code === 0) return "Clear Sky";
+    if ([1, 2, 3].includes(code)) return "Partly Cloudy";
+    if ([45, 48].includes(code)) return "Foggy";
+    if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "Rainy";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "Snowfall";
+    if ([95, 96, 99].includes(code)) return "Thunderstorm";
+    return "Unknown";
+}
+// WEATHER ICONS
+function getWeatherIcon(code) {
+    if (code === 0) return "☀️";
+    if ([1, 2, 3].includes(code)) return "🌤️";
+    if ([45, 48].includes(code)) return "🌫️";
+    if ([51, 53, 55, 56, 57].includes(code)) return "🌦️";
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "🌧️";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "❄️";
+    if ([95, 96, 99].includes(code)) return "⛈️";
+    return "🌈";
+}
+window.addEventListener("DOMContentLoaded", getForecast);
+</script>
+</body>
+</html>

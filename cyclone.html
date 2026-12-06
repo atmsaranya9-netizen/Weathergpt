@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyclone Tracker | WeatherGPT</title>
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #edf8ff;
+    color: #183650;
+}
+header {
+    background: #d9efff;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #c2e3f8;
+}
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #164b70;
+}
+.logo span {
+    color: #168fc9;
+}
+.back-btn {
+    text-decoration: none;
+    color: #087eaf;
+    border: 1px solid #159bd0;
+    padding: 11px 20px;
+    border-radius: 7px;
+}
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+h1 {
+    text-align: center;
+    color: #174665;
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+.description {
+    text-align: center;
+    color: #55758e;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+.search-panel {
+    background: white;
+    padding: 25px;
+    border: 1px solid #c5e4f7;
+    border-radius: 15px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+.search-panel h2 {
+    color: #174665;
+    margin-bottom: 18px;
+}
+input {
+    width: 55%;
+    padding: 14px;
+    border: 1px solid #9dcde9;
+    border-radius: 7px;
+    font-size: 15px;
+    background: #f4faff;
+}
+button {
+    padding: 14px 22px;
+    background: #159bd0;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+button:hover {
+    background: #087eaf;
+}
+#message {
+    margin-top: 15px;
+    color: #168fc9;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.stat-card {
+    background: white;
+    border: 1px solid #c5e4f7;
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+}
+.stat-card h3 {
+    color: #55758e;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+.stat-card p {
+    color: #168fc9;
+    font-size: 25px;
+    font-weight: bold;
+}
+.section {
+    background: white;
+    border: 1px solid #c5e4f7;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+.section h2 {
+    color: #174665;
+    margin-bottom: 20px;
+}
+#map {
+    height: 480px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid #c5e4f7;
+}
+.storm-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+.storm-card {
+    background: #f4faff;
+    border: 1px solid #c5e4f7;
+    border-radius: 12px;
+    padding: 20px;
+}
+.storm-card h3 {
+    color: #087eaf;
+    margin-bottom: 12px;
+}
+.storm-card p {
+    color: #55758e;
+    margin: 9px 0;
+    line-height: 1.5;
+}
+.storm-card button {
+    margin-top: 12px;
+    padding: 10px 16px;
+}
+.note {
+    background: #e1f3ff;
+    padding: 18px;
+    border-radius: 10px;
+    color: #42677f;
+    line-height: 1.7;
+}
+footer {
+    background: #d9efff;
+    padding: 22px;
+    text-align: center;
+    color: #55758e;
+    margin-top: 50px;
+}
+@media(max-width: 700px) {
+    .stats-grid,
+    .storm-list {
+        grid-template-columns: 1fr;
+    }
+    input {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+    header {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    #map {
+        height: 350px;
+    }
+}
+</style>
+</head>
+<body>
+<header>
+    <a href="dashboard.html" class="back-btn" id="backBtn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+    <h1>🌀 Cyclone Tracker</h1>
+    <p class="description">
+        Monitor active severe storm events around the world
+        using NASA's Earth Observatory Natural Event Tracker.
+    </p>
+   <div class="search-panel">
+    <h2>Dashboard Selected Location</h2>
+    <p id="message">Loading active storm information...</p>
+</div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Active Storm Events</h3>
+            <p id="stormCount">--</p>
+        </div>
+        <div class="stat-card">
+            <h3>Selected Location</h3>
+            <p id="cityName">India</p>
+        </div>
+        <div class="stat-card">
+            <h3>Tracking Status</h3>
+            <p id="trackingStatus">Loading</p>
+        </div>
+    </div>
+    <div class="section">
+        <h2>Global Storm Tracking Map</h2>
+        <div id="map"></div>
+    </div>
+    <div class="section">
+        <h2>Active Storm Information</h2>
+        <div class="storm-list" id="stormList">
+            <p>Loading storm information...</p>
+        </div>
+    </div>
+    <div class="note">
+        <strong>Important:</strong>
+        This module displays severe storm events reported
+        through NASA EONET. It is not an official cyclone
+        warning service. Follow IMD and local authorities
+        for verified cyclone warnings and safety instructions.
+    </div>
+</div>
+<footer>
+    © 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+// GET LOCATION FROM DASHBOARD URL
+const params = new URLSearchParams(window.location.search);
+const locationData = {
+    name: params.get("name"),
+    area: params.get("area") || "",
+    country: params.get("country") || "",
+    latitude: params.get("latitude"),
+    longitude: params.get("longitude")
+};
+let stormEvents = [];
+let map;
+let stormLayer;
+// BACK TO DASHBOARD WITH SAME LOCATION
+document.getElementById("backBtn").href =
+    "dashboard.html?" + params.toString();
+// INITIALIZE MODULE
+function initializeCycloneTracker() {
+    const message = document.getElementById("message");
+    // VALIDATE LOCATION
+    if (
+    !locationData.name ||
+    !locationData.latitude ||
+    !locationData.longitude ||
+    !Number.isFinite(Number(locationData.latitude)) ||
+    !Number.isFinite(Number(locationData.longitude))
+)  {
+        message.innerText =
+            "Please select a location from Dashboard first.";
+        document.getElementById("trackingStatus").innerText =
+            "Waiting";
+        document.getElementById("cityName").innerText =
+            "Not Selected";
+        return;
+    }
+    const lat = Number(locationData.latitude);
+    const lon = Number(locationData.longitude);
+    // DISPLAY LOCATION
+    document.getElementById("cityName").innerText =
+        locationData.name;
+    message.innerText =
+        "Monitoring severe storm events for " +
+        locationData.name + "...";
+    // CHECK LEAFLET
+    if (typeof L === "undefined") {
+        message.innerText =
+            "Map library could not load. Check your internet connection.";
+        return;
+    }
+    // INITIALIZE MAP
+    map = L.map("map").setView([lat, lon], 5);
+    L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Tiles &copy; Esri",
+            maxZoom: 19
+        }
+    ).addTo(map);
+    stormLayer = L.layerGroup().addTo(map);
+    // SELECTED LOCATION MARKER
+    L.marker([lat, lon])
+        .addTo(map)
+        .bindPopup(
+            "<b>Selected Location</b><br>" +
+            locationData.name + ", " +
+            locationData.area
+        )
+        .openPopup();
+    // LOAD NASA STORM DATA
+    loadStorms();
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 300);
+}
+// LOAD LIVE STORM DATA FROM NASA EONET
+async function loadStorms() {
+    const message = document.getElementById("message");
+    const list = document.getElementById("stormList");
+    message.innerText = "Fetching live storm information...";
+    try {
+        const url =
+            "https://eonet.gsfc.nasa.gov/api/v3/events?category=severeStorms&status=open&limit=50";
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error("NASA data unavailable");
+        }
+        const data = await response.json();
+        stormEvents = data.events || [];
+        stormLayer.clearLayers();
+        document.getElementById("stormCount").innerText =
+            stormEvents.length;
+        document.getElementById("trackingStatus").innerText =
+            "Connected";
+        if (stormEvents.length === 0) {
+            message.innerText =
+                "No active severe storm events are currently listed by NASA EONET.";
+            list.innerHTML =
+                "<p>No active storm events available at this time.</p>";
+            return;
+        }
+        message.innerText =
+            "Storm information loaded successfully for " +
+            locationData.name + "!";
+        list.innerHTML = "";
+        stormEvents.forEach((storm, index) => {
+            const latest = storm.geometry &&
+                storm.geometry.length
+                ? storm.geometry[storm.geometry.length - 1]
+                : null;
+            let locationText = "Location unavailable";
+            if (latest && latest.coordinates) {
+                const coordinates = latest.coordinates;
+                if (latest.type === "Point") {
+                    const lon = coordinates[0];
+                    const lat = coordinates[1];
+                    locationText =
+                        lat.toFixed(3) + ", " + lon.toFixed(3);
+                    L.marker([lat, lon])
+                        .addTo(stormLayer)
+                        .bindPopup(
+                            "<b>" + storm.title + "</b><br>" +
+                            "Latitude: " + lat.toFixed(3) +
+                            "<br>Longitude: " + lon.toFixed(3)
+                        );
+                } else if (latest.type === "LineString") {
+                    const points = coordinates.map(point => [
+                        point[1],
+                        point[0]
+                    ]);
+                    L.polyline(points, {
+                        color: "#159bd0",
+                        weight: 4
+                    }).addTo(stormLayer);
+                    locationText = "Storm track available";
+                }
+            }
+            const card = document.createElement("div");
+            card.className = "storm-card";
+            const heading = document.createElement("h3");
+            heading.textContent = "🌀 " + storm.title;
+            const category = document.createElement("p");
+            category.textContent = "Category: Severe Storm";
+            const update = document.createElement("p");
+            update.textContent =
+                "Latest Update: " +
+                (latest ? latest.date : "Not available");
+            const location = document.createElement("p");
+            location.textContent = "Location: " + locationText;
+            const button = document.createElement("button");
+            button.textContent = "View on Map";
+            button.addEventListener("click", function() {
+                showStorm(index);
+            });
+            card.appendChild(heading);
+            card.appendChild(category);
+            card.appendChild(update);
+            card.appendChild(location);
+            card.appendChild(button);
+            list.appendChild(card);
+        });
+    } catch(error) {
+        message.innerText =
+            "Unable to load NASA storm data. Check your internet connection.";
+        document.getElementById("trackingStatus").innerText =
+            "Unavailable";
+        list.innerHTML =
+            "<p>Storm data could not be loaded. Please try again later.</p>";
+        console.error(error);
+    }
+}
+// SHOW SELECTED STORM
+function showStorm(index) {
+    const storm = stormEvents[index];
+    const latest = storm.geometry &&
+        storm.geometry.length
+        ? storm.geometry[storm.geometry.length - 1]
+        : null;
+    if (!latest || !latest.coordinates) {
+        alert("Location coordinates are unavailable for this event.");
+        return;
+    }
+    if (latest.type === "Point") {
+        const lon = latest.coordinates[0];
+        const lat = latest.coordinates[1];
+        map.setView([lat, lon], 7);
+        L.popup()
+            .setLatLng([lat, lon])
+            .setContent("<b>" + storm.title + "</b>")
+            .openOn(map);
+    } else if (latest.type === "LineString") {
+        const points = latest.coordinates.map(point => [
+            point[1],
+            point[0]
+        ]);
+        map.fitBounds(L.latLngBounds(points));
+    }
+}
+// INITIAL LOAD
+window.addEventListener(
+    "DOMContentLoaded",
+    initializeCycloneTracker
+);
+</script>
+</body>
+</html>

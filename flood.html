@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flood Monitoring | WeatherGPT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#edf8ff;color:#183650}
+header{background:#d9efff;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c2e3f8}
+.logo{font-size:23px;font-weight:bold;color:#164b70}
+.logo span{color:#168fc9}
+.back-btn{color:#087eaf;text-decoration:none;border:1px solid #159bd0;padding:11px 20px;border-radius:7px}
+.container{width:90%;max-width:1200px;margin:40px auto}
+h1{text-align:center;color:#174665;font-size:35px;margin-bottom:12px}
+.intro{text-align:center;color:#55758e;line-height:1.7;margin-bottom:30px}
+.search-panel,.section{background:white;padding:28px;border:1px solid #c5e4f7;border-radius:16px;margin-bottom:28px}
+.search-panel{text-align:center}
+h2{color:#174665;margin-bottom:20px}
+input{width:55%;padding:14px;border:1px solid #9dcde9;border-radius:7px;font-size:15px;background:#f4faff}
+button{padding:14px 22px;background:#159bd0;color:white;border:0;border-radius:7px;cursor:pointer;font-size:15px}
+button:hover{background:#087eaf}
+#message{text-align:center;color:#168fc9;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:white;border:1px solid #c5e4f7;border-radius:15px;padding:25px;box-shadow:0 5px 18px #8bbbd522}
+.card h3{color:#55758e;margin-bottom:15px}
+.value{font-size:27px;font-weight:bold;color:#168fc9}
+.card p{color:#55758e;margin-top:12px;line-height:1.5}
+.risk{font-size:22px;font-weight:bold;margin-top:12px}
+.low{color:#07965b}
+.moderate{color:#d18b00}
+.high{color:#d94b3d}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px;text-align:center;border-bottom:1px solid #d7eaf6}
+th{background:#e5f4ff;color:#174665}
+td{color:#55758e}
+.guidelines li{margin:13px 0;color:#55758e;line-height:1.5}
+.note{background:#e0f2ff;padding:18px;border-radius:10px;color:#315d7c;line-height:1.6;margin-top:25px}
+footer{background:#d9efff;padding:22px;text-align:center;color:#55758e;margin-top:50px}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.grid{grid-template-columns:1fr}input{width:100%;margin-bottom:12px}header{gap:15px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Weather<span>GPT</span></div>
+<a href="dashboard.html" class="back-btn" id="backBtn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+<h1>Flood Monitoring</h1>
+<p class="intro">
+Monitor rainfall conditions and identify locations that may need
+extra attention during heavy rainfall.
+</p>
+<div class="search-panel">
+    <h2>Dashboard Selected Location</h2>
+    <p id="message">Loading rainfall information...</p>
+</div>
+<div class="section">
+<h2>Location Overview</h2>
+<div class="grid">
+<div class="card">
+<h3>Selected Location</h3>
+<div class="value" id="city">--</div>
+</div>
+<div class="card">
+<h3>Today's Rainfall</h3>
+<div class="value" id="rainfall">--</div>
+<p>Expected rainfall in mm</p>
+</div>
+<div class="card">
+<h3>Rain Probability</h3>
+<div class="value" id="probability">--</div>
+<p>Maximum chance of rainfall</p>
+</div>
+</div>
+</div>
+<div class="section">
+<h2>Rainfall Risk Indicator</h2>
+<div class="grid">
+<div class="card">
+<h3>Rainfall Assessment</h3>
+<div class="risk" id="risk">Awaiting Data</div>
+<p id="riskText">Search a location to view the assessment.</p>
+</div>
+<div class="card">
+<h3>7-Day Rainfall Total</h3>
+<div class="value" id="weeklyRain">--</div>
+<p>Estimated total rainfall in mm</p>
+</div>
+<div class="card">
+<h3>Monitoring Status</h3>
+<div class="value" id="status">--</div>
+<p>Based on forecast rainfall data</p>
+</div>
+</div>
+</div>
+<div class="section">
+<h2>7-Day Rainfall Forecast</h2>
+<table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Rainfall (mm)</th>
+<th>Rain Probability</th>
+</tr>
+</thead>
+<tbody id="forecastTable">
+<tr><td colspan="3">Search a location to load forecast data.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="section">
+<h2>Flood Safety Guidelines</h2>
+<ul class="guidelines">
+<li>Stay away from flooded roads and low-lying areas.</li>
+<li>Follow official weather and flood warnings.</li>
+<li>Keep important emergency contacts accessible.</li>
+<li>Move to safer ground when instructed by local authorities.</li>
+<li>Never walk or drive through moving floodwater.</li>
+</ul>
+</div>
+<div class="note">
+<strong>Important:</strong> This module provides rainfall-based project indicators,
+not confirmed flood predictions or official flood alerts. Always follow
+verified government and local emergency announcements.
+</div>
+</div>
+<footer>© 2026 WeatherGPT | Weather Intelligence Platform</footer>
+<script>
+// GET LOCATION FROM DASHBOARD URL
+async function getFloodData() {
+    const message = document.getElementById("message");
+    const params = new URLSearchParams(window.location.search);
+    const location = {
+        name: params.get("name"),
+        area: params.get("area") || "",
+        country: params.get("country") || "",
+        latitude: params.get("latitude"),
+        longitude: params.get("longitude")
+    };
+    // BACK TO DASHBOARD WITH SAME LOCATION
+    document.getElementById("backBtn").href =
+        "dashboard.html?" + params.toString();
+    // VALIDATE LOCATION
+    if (
+        !location.name ||
+        location.latitude === null ||
+        location.longitude === null ||
+        !Number.isFinite(Number(location.latitude)) ||
+        !Number.isFinite(Number(location.longitude))
+    ) {
+        message.innerText =
+            "Please select a location from Dashboard first.";
+        document.getElementById("status").innerText =
+            "Waiting";
+        document.getElementById("city").innerText =
+            "Not Selected";
+        return;
+    }
+    const latitude = Number(location.latitude);
+    const longitude = Number(location.longitude);
+    message.innerText =
+        "Loading 7-day rainfall information...";
+    try {
+        // FETCH 7-DAY RAINFALL DATA
+        const weatherURL =
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=auto`;
+        const response = await fetch(weatherURL);
+        if (!response.ok) {
+            throw new Error("Weather data unavailable");
+        }
+        const data = await response.json();
+        if (!data.daily) {
+            throw new Error("Rainfall data unavailable");
+        }
+        const daily = data.daily;
+        // CALCULATE RAINFALL
+        const todayRain =
+            daily.precipitation_sum[0] ?? 0;
+        const todayProbability =
+            daily.precipitation_probability_max[0] ?? 0;
+        const weeklyTotal =
+            daily.precipitation_sum.reduce(
+                (a, b) => a + (b || 0), 0
+            );
+        // UPDATE LOCATION OVERVIEW
+        document.getElementById("city").innerText =
+            location.name;
+        document.getElementById("rainfall").innerText =
+            todayRain + " mm";
+        document.getElementById("probability").innerText =
+            todayProbability + "%";
+        document.getElementById("weeklyRain").innerText =
+            weeklyTotal.toFixed(1) + " mm";
+        // RAINFALL RISK ASSESSMEN
+        let risk = "Low Risk";
+        let riskClass = "low";
+        let explanation =
+            "Low forecast rainfall. Continue normal weather monitoring.";
+        if (todayRain >= 50 || todayProbability >= 80) {
+            risk = "High Rainfall";
+            riskClass = "high";
+            explanation =
+                "Heavy rainfall may occur. Follow local weather updates.";
+        }
+        else if (todayRain >= 20 || todayProbability >= 60) {
+            risk = "Moderate Risk";
+            riskClass = "moderate";
+            explanation =
+                "Increased rainfall is possible. Monitor local conditions.";
+        }
+        const riskElement =
+            document.getElementById("risk");
+        riskElement.innerText = risk;
+        riskElement.className =
+            "risk " + riskClass;
+        document.getElementById("riskText").innerText =
+            explanation;
+        document.getElementById("status").innerText =
+            "Active";
+        // DISPLAY 7-DAY FORECAST
+        let rows = "";
+        for (let i = 0; i < daily.time.length; i++) {
+            const date =
+                new Date(daily.time[i] + "T00:00:00");
+            const day =
+                date.toLocaleDateString("en-IN", {
+                    weekday: "long"
+                });
+            rows += `
+                <tr>
+                    <td>${day}</td>
+                    <td>${daily.precipitation_sum[i] ?? "N/A"} mm</td>
+                    <td>${daily.precipitation_probability_max[i] ?? "N/A"}%</td>
+                </tr>
+            `;
+        }
+        document.getElementById("forecastTable").innerHTML =
+            rows;
+        message.innerText =
+            "Rainfall information loaded successfully for " +
+            location.name + "!";
+    }
+    catch (error) {
+        console.log(error);
+        message.innerText =
+            "Unable to load rainfall data. Check your internet connection.";
+        document.getElementById("status").innerText =
+            "Unavailable";
+    }
+}
+// AUTOMATICALLY LOAD DATA
+window.addEventListener("DOMContentLoaded", getFloodData);
+</script>
+</body>
+</html>

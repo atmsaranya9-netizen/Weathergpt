@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Dashboard | WeatherGPT 2.0</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #edf8ff;
+    color: #174568;
+}
+/* HEADER */
+header {
+    background: #d8efff;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #b8dfff;
+}
+header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+header span {
+    color: #079bd0;
+}
+/* MAIN */
+.dashboard-page {
+    max-width: 1200px;
+    margin: auto;
+    padding: 45px 25px;
+    text-align: center;
+}
+.tag {
+    color: #079bd0;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+h1 {
+    font-size: 36px;
+    margin: 15px 0;
+}
+h1 span {
+    color: #079bd0;
+}
+.description {
+    color: #52748e;
+    font-size: 16px;
+    line-height: 1.7;
+}
+/* SEARCH */
+.search-panel {
+    background: white;
+    max-width: 850px;
+    margin: 35px auto 45px;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #b8dfff;
+    box-shadow: 0 5px 20px rgba(50,120,170,0.08);
+}
+.search-panel h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+.search-box {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.search-box input {
+    flex: 1;
+    max-width: 500px;
+    padding: 15px;
+    border: 1px solid #b8dfff;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+.search-box button {
+    background: #08a4d1;
+    color: white;
+    border: none;
+    padding: 15px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+}
+.search-box button:hover {
+    background: #078bb5;
+}
+#message {
+    margin-top: 15px;
+    color: #078bb5;
+}
+/* WEATHER RESULT */
+#weatherResult {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 20px;
+    border: 1px solid #b8dfff;
+    text-align: left;
+}
+#weatherResult h2 {
+    color: #079bd0;
+}
+/* MODULES */
+.section-title {
+    margin: 45px 0 25px;
+    font-size: 25px;
+}
+.weather-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    width: 100%;
+}
+.weather-metric-card {
+    background: white;
+    border: 1px solid #b8dfff;
+    border-radius: 20px;
+    padding: 28px 20px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 15px rgba(50,120,170,0.07);
+    transition: 0.3s;
+}
+.weather-metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(50,120,170,0.15);
+}
+.icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+.weather-metric-card h3 {
+    font-size: 19px;
+    margin: 8px 0;
+    color: #174568;
+}
+.weather-metric-card p {
+    color: #079bd0;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 5px 0;
+}
+/* BACK BUTTON */
+.back-home-btn {
+    display: inline-block;
+    margin: 40px auto;
+    padding: 14px 25px;
+    background: #d8efff;
+    color: #087eb5;
+    border: 1px solid #75c5ff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 16px;
+}
+.back-home-btn:hover {
+    background: #c4e7ff;
+}
+/* FOOTER */
+footer {
+    background: #d8efff;
+    padding: 18px;
+    text-align: center;
+    color: #174568;
+    margin-top: 20px;
+}
+/* RESPONSIVE */
+@media (max-width: 800px) {
+    .weather-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 550px) {
+    .weather-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    .search-box {
+        flex-direction: column;
+    }
+    .search-box input {
+        max-width: 100%;
+    }
+    h1 {
+        font-size: 27px;
+    }
+    header {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+<body>
+<!-- HEADER -->
+<header>
+    <h2>🌤️ Weather<span>GPT 2.0</span></h2>
+    <p>Weather Intelligence Platform</p>
+</header>
+<!-- MAIN DASHBOARD -->
+<main class="dashboard-page">
+    <p class="tag">WEATHER INTELLIGENCE CENTER</p>
+    <h1>
+        Welcome to Your
+        <span>Weather Dashboard</span>
+    </h1>
+    <p class="description">
+        Explore weather conditions, forecasts and disaster intelligence
+        <br>
+        from your selected location.
+    </p>
+    <!-- CITY SEARCH -->
+    <div class="search-panel">
+        <h2>Search Your Location</h2>
+        <div class="search-box">
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="Enter city name (e.g. Salem)"
+            >
+            <button onclick="searchWeather()">
+                Search Weather →
+            </button>
+        </div>
+        <p id="message"></p>
+    </div>
+<!-- WEATHER MODULES -->
+<h2 class="section-title">
+    Explore Weather Intelligence Modules
+</h2>
+<div class="weather-metrics-grid">
+    <div class="weather-metric-card" data-page="forecast.html">
+        <div class="icon">🌤️</div>
+        <h3>Weather Forecasting</h3>
+        <p>Current weather, temperature, humidity and upcoming weather conditions.</p>
+    </div>
+    <div class="weather-metric-card" data-page="disaster.html">
+    <div class="icon">⚠️</div>
+    <h3>Disaster Alerts</h3>
+    <p>Important weather warnings and information about possible natural disasters.</p>
+</div>
+    <div class="weather-metric-card" data-page="satellite.html">
+        <div class="icon">🛰️</div>
+        <h3>Satellite Insights</h3>
+        <p>Satellite-based observations of clouds, rainfall and atmospheric conditions.</p>
+    </div>
+    <div class="weather-metric-card" data-page="maps.html">
+        <div class="icon">🗺️</div>
+        <h3>Geospatial Maps</h3>
+        <p>Geographical information and weather conditions across different locations.</p>
+    </div>
+    <div class="weather-metric-card" data-page="cyclone.html">
+        <div class="icon">🌀</div>
+        <h3>Cyclone Tracker</h3>
+        <p>Cyclone information, movement and potential affected regions.</p>
+    </div>
+    <div class="weather-metric-card" data-page="flood.html">
+        <div class="icon">🌊</div>
+        <h3>Flood Monitoring</h3>
+        <p>Rainfall information and flood-risk awareness for selected areas.</p>
+    </div>
+    <div class="weather-metric-card" data-page="transport.html">
+        <div class="icon">🚗</div>
+        <h3>Transportation</h3>
+        <p>Weather-related travel conditions and possible transportation disruptions.</p>
+    </div>
+    <div class="weather-metric-card" data-page="aqi.html">
+        <div class="icon">🌫️</div>
+        <h3>Air Quality Index</h3>
+        <p>Air pollution levels and air quality information for the selected city.</p>
+    </div>
+    <div class="weather-metric-card" data-page="climate.html">
+        <div class="icon">🌍</div>
+        <h3>Climate Analysis</h3>
+        <p>Climate patterns, temperature trends and rainfall information.</p>
+    </div>
+    <div class="weather-metric-card" data-page="emergency.html">
+        <div class="icon">🚨</div>
+        <h3>Emergency Guide</h3>
+        <p>Safety instructions and helpful guidance during weather emergencies.</p>
+    </div>
+</div>
+    <a href="index.html" class="back-home-btn">
+        ← Back to Home
+    </a>
+</main>
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 WeatherGPT 2.0 | Weather Intelligence Platform</p>
+</footer>
+<!-- WEATHER SEARCH -->
+<script>
+let selectedLocationData = null;
+// SEARCH WEATHER LOCATION
+async function searchWeather() {
+    const city = document.getElementById("cityInput").value.trim();
+    const message = document.getElementById("message");
+    if (city === "") {
+        message.innerText = "Please enter a city name.";
+        return;
+    }
+    message.innerText = "Searching location...";
+    try {
+        const response = await fetch(
+            "https://geocoding-api.open-meteo.com/v1/search?name="
+            + encodeURIComponent(city)
+            + "&count=1&language=en&format=json"
+        );
+        if (!response.ok) {
+            throw new Error("Location search failed");
+        }
+        const data = await response.json();
+        if (!data.results || data.results.length === 0) {
+            message.innerText = "Location not found. Try another city.";
+            return;
+        }
+        const place = data.results[0];
+        selectedLocationData = {
+            name: place.name,
+            area: place.admin1 || "",
+            country: place.country || "",
+            latitude: place.latitude,
+            longitude: place.longitude
+        };
+        message.innerText =
+            "Location selected successfully! Choose a module.";
+    } catch (error) {
+        console.error(error);
+        message.innerText =
+            "Unable to search. Check your internet connection.";
+    }
+}
+// OPEN ANY WEATHER MODULE
+function openModule(page) {
+    if (!selectedLocationData) {
+        alert("Please search and select a location first.");
+        return;
+    }
+    const location = selectedLocationData;
+    const params = new URLSearchParams({
+        name: location.name,
+        area: location.area,
+        country: location.country,
+        latitude: location.latitude,
+        longitude: location.longitude
+    });
+    window.location.href = page + "?" + params.toString();
+}
+// RESTORE LOCATION FROM URL
+document.addEventListener("DOMContentLoaded", function() {
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+    if (name) {
+        selectedLocationData = {
+            name: name,
+            area: params.get("area") || "",
+            country: params.get("country") || "",
+            latitude: params.get("latitude"),
+            longitude: params.get("longitude")
+        };
+        document.getElementById("cityInput").value = name;
+        document.getElementById("message").innerText =
+            "Previously selected location restored.";
+    }
+    // MODULE CLICK EVENTS
+    document.querySelectorAll(".weather-metric-card[data-page]").forEach(card => {
+        card.onclick = function() {
+            const page = card.getAttribute("data-page");
+            openModule(page);
+        };
+    });
+});
+// SEARCH USING ENTER KEY
+document.getElementById("cityInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        searchWeather();
+    }
+});
+</script>
+</body>
+</html>

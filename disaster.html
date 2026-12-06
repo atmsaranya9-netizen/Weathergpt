@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disaster Alerts | WeatherGPT</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #edf8ff;
+    color: #183650;
+}
+header {
+    background: #d9efff;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #c2e3f8;
+}
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #164b70;
+}
+.logo span {
+    color: #168fc9;
+}
+.back-btn {
+    text-decoration: none;
+    color: #087eaf;
+    border: 1px solid #159bd0;
+    padding: 11px 20px;
+    border-radius: 7px;
+}
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+h1 {
+    text-align: center;
+    color: #174665;
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+.description {
+    text-align: center;
+    color: #55758e;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+.search-panel {
+    background: white;
+    padding: 28px;
+    border: 1px solid #c5e4f7;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.search-panel h2 {
+    margin-bottom: 20px;
+    color: #174665;
+}
+input {
+    width: 55%;
+    padding: 14px;
+    border: 1px solid #9dcde9;
+    border-radius: 7px;
+    font-size: 15px;
+    background: #f4faff;
+}
+button {
+    padding: 14px 22px;
+    background: #159bd0;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+button:hover {
+    background: #087eaf;
+}
+#message {
+    margin-top: 18px;
+    color: #168fc9;
+}
+.section-title {
+    color: #174665;
+    margin: 30px 0 20px;
+    font-size: 25px;
+}
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+.summary-card {
+    background: white;
+    border: 1px solid #c5e4f7;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 5px 18px #8bbbd522;
+}
+.summary-card h3 {
+    color: #55758e;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+.summary-card .value {
+    font-size: 25px;
+    font-weight: bold;
+    color: #168fc9;
+}
+.summary-card p {
+    color: #55758e;
+    margin-top: 10px;
+    font-size: 14px;
+}
+.risk-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+.risk-card {
+    background: white;
+    border: 1px solid #c5e4f7;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 18px #8bbbd522;
+}
+.risk-card h3 {
+    color: #174665;
+    margin-bottom: 15px;
+}
+.risk-card .icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+.risk-level {
+    font-weight: bold;
+    font-size: 18px;
+    margin: 12px 0;
+}
+.risk-card p {
+    color: #55758e;
+    line-height: 1.6;
+    font-size: 14px;
+}
+.low {
+    color: #168a54;
+}
+.medium {
+    color: #d18a00;
+}
+.high {
+    color: #d34444;
+}
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+.day-card {
+    background: white;
+    border: 1px solid #c5e4f7;
+    border-radius: 13px;
+    padding: 20px 12px;
+    text-align: center;
+}
+.day-card h3 {
+    color: #174665;
+    margin-bottom: 12px;
+}
+.day-card p {
+    color: #55758e;
+    margin: 9px 0;
+    font-size: 14px;
+}
+.tips {
+    background: white;
+    padding: 25px;
+    border: 1px solid #c5e4f7;
+    border-radius: 15px;
+    line-height: 2;
+    margin-top: 20px;
+}
+.tips h2 {
+    color: #174665;
+    margin-bottom: 12px;
+}
+.tips li {
+    margin-left: 22px;
+    color: #55758e;
+}
+.note {
+    background: #e1f3ff;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+    color: #42677f;
+    line-height: 1.6;
+    font-size: 13px;
+}
+footer {
+    background: #d9efff;
+    padding: 22px;
+    text-align: center;
+    color: #55758e;
+    margin-top: 60px;
+}
+@media(max-width: 850px) {
+    .summary-grid, .risk-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media(max-width: 550px) {
+    .summary-grid, .risk-grid, .forecast-grid {
+        grid-template-columns: 1fr;
+    }
+    input {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+    header {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">Weather<span>GPT</span></div>
+   <a href="dashboard.html" id="backBtn" class="back-btn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+    <h1>Disaster Alerts & Monitoring</h1>
+    <p class="description">
+        Monitor weather-related risks and explore safety information
+        for your selected location.
+    </p>
+    <div class="search-panel">
+    <h2>Selected Location Risk Monitoring</h2>
+    <p id="message">Loading disaster risk information...</p>
+</div>
+    <h2 class="section-title">Current Weather Overview</h2>
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h3>Temperature</h3>
+            <div class="value" id="temperature">--</div>
+            <p>Current temperature</p>
+        </div>
+        <div class="summary-card">
+            <h3>Wind Speed</h3>
+            <div class="value" id="wind">--</div>
+            <p>Current wind speed</p>
+        </div>
+        <div class="summary-card">
+            <h3>Weather Condition</h3>
+            <div class="value" id="condition">--</div>
+            <p>Current condition</p>
+        </div>
+    </div>
+    <h2 class="section-title">Weather Risk Indicators</h2>
+    <div class="risk-grid" id="riskGrid">
+        <div class="risk-card">
+            Search a location to view risk indicators.
+        </div>
+    </div>
+    <h2 class="section-title">7-Day Risk Forecast</h2>
+    <div class="forecast-grid" id="forecastGrid"></div>
+    <div class="tips">
+        <h2>Safety Guidelines</h2>
+        <ul>
+            <li>During heavy rain, avoid waterlogged roads and flooded areas.</li>
+            <li>During thunderstorms, stay indoors and away from exposed open areas.</li>
+            <li>Follow official weather and emergency department updates.</li>
+            <li>Keep essential emergency contact numbers accessible.</li>
+            <li>Follow local authorities' instructions during severe weather.</li>
+        </ul>
+    </div>
+    <div class="note">
+        <strong>Important:</strong> These are automated weather-risk
+        indicators based on forecast data, not official government
+        disaster warnings. Always follow verified government alerts.
+    </div>
+</div>
+<footer>
+    © 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+async function getAlerts() {
+    const message = document.getElementById("message");
+    const riskGrid = document.getElementById("riskGrid");
+    const forecastGrid = document.getElementById("forecastGrid");
+    const backBtn = document.getElementById("backBtn");
+    // GET LOCATION FROM URL
+    const params = new URLSearchParams(window.location.search);
+    const location = {
+        name: params.get("name"),
+        area: params.get("area"),
+        country: params.get("country"),
+        latitude: params.get("latitude"),
+        longitude: params.get("longitude")
+    };
+    // CHECK LOCATION
+    if (
+    !location.name ||
+    !location.latitude ||
+    !location.longitude ||
+    !Number.isFinite(Number(location.latitude)) ||
+    !Number.isFinite(Number(location.longitude))
+) {
+    message.innerText =
+        "Please select a location from Dashboard first.";
+    return;
+}
+    // BACK BUTTON
+    backBtn.href = "dashboard.html?" + params.toString();
+    message.innerText =
+        "Loading 7-day disaster risk for " + location.name + "...";
+    riskGrid.innerHTML = "";
+    forecastGrid.innerHTML = "";
+    try {
+        const weatherURL =
+        `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,wind_speed_10m,weather_code&daily=precipitation_probability_max,precipitation_sum,wind_speed_10m_max,weather_code&forecast_days=7&timezone=auto`;
+        const response = await fetch(weatherURL);
+        if (!response.ok) {
+            throw new Error("Weather data loading failed");
+        }
+        const data = await response.json();
+        if (!data.current || !data.daily) {
+            message.innerText = "Weather data unavailable.";
+            return;
+        }
+        const current = data.current;
+        const daily = data.daily;
+        document.getElementById("temperature").innerText =
+            current.temperature_2m + " °C";
+        document.getElementById("wind").innerText =
+            current.wind_speed_10m + " km/h";
+        document.getElementById("condition").innerText =
+            getCondition(current.weather_code);
+        message.innerText =
+            "7-day weather risk information for " +
+            location.name + ", " +
+            (location.area || location.country || "");
+        showRisk(
+            daily.precipitation_probability_max[0],
+            daily.wind_speed_10m_max[0],
+            daily.weather_code[0]
+        );
+        showForecast(daily);
+    } catch (error) {
+        message.innerText =
+            "Unable to load data. Check your internet connection.";
+        console.log(error);
+    }
+}
+// WEATHER CONDITION
+function getCondition(code) {
+    if (code === 0) return "Clear";
+    if ([1, 2, 3].includes(code)) return "Cloudy";
+    if ([45, 48].includes(code)) return "Fog";
+    if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "Rain";
+    if ([95, 96, 99].includes(code)) return "Storm";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "Snow";
+    return "Unknown";
+}
+// RISK LEVEL
+function getLevel(value, mediumLimit, highLimit) {
+    if (value >= highLimit) return ["High", "high"];
+    if (value >= mediumLimit) return ["Moderate", "medium"];
+    return ["Low", "low"];
+}
+// DISPLAY RISK CARDS
+function showRisk(rain, wind, code) {
+    const grid = document.getElementById("riskGrid");
+    const rainRisk = getLevel(rain ?? 0, 40, 70);
+    const windRisk = getLevel(wind ?? 0, 30, 50);
+    let stormRisk = ["Low", "low"];
+    if ([95, 96, 99].includes(code)) {
+        stormRisk = ["High", "high"];
+    }
+    const risks = [
+        {
+            icon: "🌧️",
+            title: "Heavy Rain Risk",
+            level: rainRisk,
+            detail: "Rain probability: " + (rain ?? "N/A") + "%"
+        },
+        {
+            icon: "💨",
+            title: "Strong Wind Risk",
+            level: windRisk,
+            detail: "Maximum forecast wind: " + wind + " km/h"
+        },
+        {
+            icon: "⛈️",
+            title: "Thunderstorm Indicator",
+            level: stormRisk,
+            detail: getCondition(code) + " weather condition"
+        }
+    ];
+    grid.innerHTML = "";
+    risks.forEach(risk => {
+        grid.innerHTML += `
+            <div class="risk-card">
+                <div class="icon">${risk.icon}</div>
+                <h3>${risk.title}</h3>
+                <div class="risk-level ${risk.level[1]}">
+                    ${risk.level[0]} Risk
+                </div>
+                <p>${risk.detail}</p>
+            </div>
+        `;
+    });
+}
+// 7-DAY FORECAST
+function showForecast(daily) {
+    const grid = document.getElementById("forecastGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < daily.time.length; i++) {
+        const date = new Date(daily.time[i] + "T00:00:00");
+        const day = date.toLocaleDateString("en-IN", {
+            weekday: "long"
+        });
+        const rain = daily.precipitation_probability_max[i] ?? 0;
+        const wind = daily.wind_speed_10m_max[i] ?? 0
+        const rainRisk = getLevel(rain, 40, 70);
+        const windRisk = getLevel(wind, 30, 50);
+        let level = "Low";
+        let className = "low";
+        if (rainRisk[0] === "High" || windRisk[0] === "High") {
+            level = "High";
+            className = "high";
+        }
+        else if (
+            rainRisk[0] === "Moderate" ||
+            windRisk[0] === "Moderate"
+        ) {
+            level = "Moderate";
+            className = "medium";
+        }
+        const card = document.createElement("div");
+        card.className = "day-card";
+        card.innerHTML = `
+            <h3>${day}</h3>
+            <p>🌧️ Rain: ${rain}%</p>
+            <p>💨 Wind: ${wind} km/h</p>
+            <p class="${className}"><strong>${level} Risk</strong></p>
+        `;
+        grid.appendChild(card);
+    }
+}
+window.addEventListener("DOMContentLoaded", getAlerts);
+</script>
+</body>
+</html>

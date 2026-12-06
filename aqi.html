@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Quality Index | WeatherGPT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:Arial,sans-serif;
+    background:#edf8ff;
+    color:#183650;
+}
+header{
+    background:#d9efff;
+    padding:22px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #c2e3f8;
+}
+.logo{font-size:23px;font-weight:bold;color:#164b70}
+.logo span{color:#168fc9}
+.back-btn{
+    text-decoration:none;
+    color:#087eaf;
+    border:1px solid #159bd0;
+    padding:11px 20px;
+    border-radius:7px;
+}
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:40px auto;
+}
+h1{
+    text-align:center;
+    color:#174665;
+    font-size:35px;
+    margin-bottom:12px;
+}
+.description{
+    text-align:center;
+    color:#55758e;
+    line-height:1.7;
+    margin-bottom:30px;
+}
+.panel{
+    background:white;
+    padding:30px;
+    border:1px solid #c5e4f7;
+    border-radius:18px;
+    margin-bottom:30px;
+}
+h2{
+    color:#174665;
+    margin-bottom:22px;
+}
+.search-box{
+    display:flex;
+    gap:12px;
+}
+input{
+    flex:1;
+    padding:14px;
+    border:1px solid #9dcde9;
+    border-radius:7px;
+    background:#f4faff;
+    font-size:15px;
+}
+button{
+    padding:14px 22px;
+    background:#159bd0;
+    color:white;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:15px;
+}
+button:hover{background:#087eaf}
+#message{
+    text-align:center;
+    color:#168fc9;
+    margin-top:18px;
+}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+.card{
+    background:white;
+    border:1px solid #c5e4f7;
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 5px 18px #8bbbd522;
+}
+.card h3{
+    color:#55758e;
+    margin-bottom:15px;
+}
+.value{
+    font-size:27px;
+    color:#168fc9;
+    font-weight:bold;
+}
+.card p{
+    color:#55758e;
+    margin-top:10px;
+    line-height:1.5;
+}
+.aqi-main{
+    text-align:center;
+    background:#f4faff;
+    border:1px solid #c5e4f7;
+    border-radius:16px;
+    padding:30px;
+    margin-bottom:25px;
+}
+.aqi-number{
+    font-size:65px;
+    font-weight:bold;
+    color:#168fc9;
+    margin:12px 0;
+}
+#aqiCategory{
+    font-size:23px;
+    font-weight:bold;
+}
+.pollutant{
+    background:#f4faff;
+    padding:18px;
+    border-radius:10px;
+}
+.pollutant h3{color:#174665}
+.pollutant p{color:#55758e;margin-top:8px}
+.pollutant-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+.tips{
+    line-height:2;
+}
+.tips li{
+    color:#55758e;
+    margin-left:22px;
+}
+.notice{
+    background:#dff2ff;
+    padding:18px;
+    border-radius:10px;
+    color:#426984;
+    line-height:1.6;
+}
+#result{display:none}
+footer{
+    background:#d9efff;
+    padding:22px;
+    text-align:center;
+    color:#55758e;
+    margin-top:50px;
+}
+@media(max-width:750px){
+    .cards,.pollutant-grid{grid-template-columns:1fr}
+    .search-box{flex-direction:column}
+    header{gap:15px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">Weather<span>GPT</span></div>
+    <a href="dashboard.html" class="back-btn" id="backBtn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+<h1>Air Quality Monitoring</h1>
+<p class="description">
+Monitor air pollution levels, understand air quality
+and explore important pollutant information.
+</p>
+<p id="message" style="text-align:center; margin:20px;">
+    Loading air quality information...
+</p>
+<div id="result">
+<div class="panel">
+<h2>Air Quality Overview</h2>
+<div class="aqi-main">
+    <p>US Air Quality Index</p>
+    <div class="aqi-number" id="aqiValue">--</div>
+    <div id="aqiCategory">Loading...</div>
+    <p id="aqiAdvice">Air quality information</p>
+</div>
+<div class="cards">
+<div class="card">
+    <h3>📍 Selected Location</h3>
+    <div class="value" id="cityName">--</div>
+    <p>Selected monitoring location</p>
+</div>
+<div class="card">
+    <h3>🌫️ PM2.5</h3>
+    <div class="value" id="pm25">--</div>
+    <p>Fine particulate matter (µg/m³)</p>
+</div>
+<div class="card">
+    <h3>🌁 PM10</h3>
+    <div class="value" id="pm10">--</div>
+    <p>Coarse particulate matter (µg/m³)</p>
+</div>
+</div>
+</div>
+<div class="panel">
+<h2>Pollutant Analysis</h2>
+<div class="pollutant-grid">
+<div class="pollutant">
+    <h3>Ozone (O₃)</h3>
+    <p id="ozone">--</p>
+    <p>µg/m³</p>
+</div>
+<div class="pollutant">
+    <h3>Nitrogen Dioxide (NO₂)</h3>
+    <p id="no2">--</p>
+    <p>µg/m³</p>
+</div>
+<div class="pollutant">
+    <h3>Carbon Monoxide (CO)</h3>
+    <p id="co">--</p>
+    <p>µg/m³</p>
+</div>
+<div class="pollutant">
+    <h3>Sulphur Dioxide (SO₂)</h3>
+    <p id="so2">--</p>
+    <p>µg/m³</p>
+</div>
+<div class="pollutant">
+    <h3>Air Quality Index</h3>
+    <p id="aqiDetail">--</p>
+    <p>US AQI scale</p>
+</div>
+<div class="pollutant">
+    <h3>Monitoring Status</h3>
+    <p>Data Available</p>
+    <p>API-based information</p>
+</div>
+</div>
+</div>
+<div class="panel tips">
+<h2>Air Quality Safety Guidelines</h2>
+<ul>
+<li>Check air quality information before outdoor activities.</li>
+<li>Reduce prolonged outdoor activity when pollution levels are high.</li>
+<li>Keep indoor spaces well ventilated when outdoor air quality is good.</li>
+<li>Follow official local air quality advisories.</li>
+<li>Take extra care if you are sensitive to air pollution.</li>
+</ul>
+</div>
+</div>
+<div class="notice">
+<strong>Important:</strong> This page displays estimated air quality data
+from the Open-Meteo Air Quality API using the US AQI scale.
+It is not a substitute for official CPCB monitoring or health advice.
+</div>
+</div>
+<footer>
+© 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+async function loadAQIData(latitude, longitude, cityName) {
+    const airURL =
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,carbon_monoxide,sulphur_dioxide&timezone=auto`;
+    const response = await fetch(airURL);
+    if (!response.ok) {
+        throw new Error("Unable to fetch air quality data");
+    }
+    const data = await response.json();
+    if (!data.current) {
+        throw new Error("Air quality data unavailable");
+    }
+    const air = data.current;
+    const aqi = air.us_aqi;
+    document.getElementById("cityName").innerText = cityName;
+    document.getElementById("aqiValue").innerText = aqi ?? "N/A";
+    document.getElementById("aqiDetail").innerText = aqi ?? "N/A";
+    document.getElementById("pm25").innerText = air.pm2_5 ?? "N/A";
+    document.getElementById("pm10").innerText = air.pm10 ?? "N/A";
+    document.getElementById("ozone").innerText = air.ozone ?? "N/A";
+    document.getElementById("no2").innerText = air.nitrogen_dioxide ?? "N/A";
+    document.getElementById("co").innerText = air.carbon_monoxide ?? "N/A";
+    document.getElementById("so2").innerText = air.sulphur_dioxide ?? "N/A";
+    let category = "";
+    let advice = "";
+    if (aqi == null) {
+        category = "Unavailable";
+        advice = "AQI information is not available.";
+    } else if (aqi <= 50) {
+        category = "Good";
+        advice = "Air quality is satisfactory.";
+    } else if (aqi <= 100) {
+        category = "Moderate";
+        advice = "Acceptable air quality for most people.";
+    } else if (aqi <= 150) {
+        category = "Unhealthy for Sensitive Groups";
+        advice = "Sensitive individuals should limit prolonged outdoor activity.";
+    } else if (aqi <= 200) {
+        category = "Unhealthy";
+        advice = "Consider reducing prolonged outdoor activity.";
+    } else if (aqi <= 300) {
+        category = "Very Unhealthy";
+        advice = "Avoid prolonged outdoor exposure and follow local advisories.";
+    } else {
+        category = "Hazardous";
+        advice = "Follow official health and air quality guidance.";
+    }
+    document.getElementById("aqiCategory").innerText = category;
+    document.getElementById("aqiAdvice").innerText = advice;
+    document.getElementById("result").style.display = "block";
+}
+window.addEventListener("DOMContentLoaded", async function () {
+    const message = document.getElementById("message");
+    // GET LOCATION FROM DASHBOARD URL
+    const params = new URLSearchParams(window.location.search);
+    const location = {
+        name: params.get("name"),
+        area: params.get("area") || "",
+        country: params.get("country") || "",
+        latitude: params.get("latitude"),
+        longitude: params.get("longitude")
+    };
+    // BACK TO DASHBOARD WITH SAME LOCATION
+    document.getElementById("backBtn").href =
+        params.toString()
+            ? "dashboard.html?" + params.toString()
+            : "dashboard.html";
+    try {
+        if (
+            !location.name ||
+            location.latitude === null ||
+            location.longitude === null ||
+            !Number.isFinite(Number(location.latitude)) ||
+            !Number.isFinite(Number(location.longitude))
+        ) {
+            message.innerText =
+                "Please select a valid location from Dashboard.";
+            return;
+        }
+        message.innerText =
+            "Loading air quality for " + location.name + "...";
+        await loadAQIData(
+            Number(location.latitude),
+            Number(location.longitude),
+            location.name
+        );
+        message.innerText =
+            "Air quality loaded for " + location.name + "!";
+    } catch (error) {
+        message.innerText =
+            "Unable to load air quality data. Check your internet connection.";
+        console.log(error);
+    }
+});
+</script>
+</body>
+</html>

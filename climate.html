@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climate Analysis | WeatherGPT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:#edf8ff;
+ color:#16466a;
+}
+header{
+ background:#d9efff;
+ padding:25px;
+ text-align:center;
+ border-bottom:1px solid #b9e0ff;
+}
+header h1{color:#087fbd;margin-bottom:8px}
+.back-btn{
+ display:inline-block;
+ position:absolute;
+ top:20px;
+ right:25px;
+ text-decoration:none;
+ color:#087eaf;
+ background:#d9efff;
+ border:1px solid #159bd0;
+ padding:11px 20px;
+ border-radius:7px;
+ font-size:14px;
+ font-weight:bold;
+}
+.back-btn:hover{
+ background:#bfe3ff;
+}
+header{
+ position:relative;
+ padding-top:65px;
+}
+.container{max-width:1200px;margin:30px auto;padding:0 20px}
+.search-box,.section,.card{
+ background:white;
+ border:1px solid #c5e5ff;
+ border-radius:16px;
+ padding:25px;
+ margin-bottom:25px;
+}
+.search-box{text-align:center}
+input{
+ width:70%;
+ padding:15px;
+ border:1px solid #9bcff5;
+ border-radius:9px;
+ font-size:16px;
+ background:#f4faff;
+}
+button{
+ padding:15px 22px;
+ border:0;
+ border-radius:9px;
+ background:#159bd0;
+ color:white;
+ font-size:16px;
+ cursor:pointer;
+}
+button:hover{background:#087eb5}
+h2{margin-bottom:20px;color:#16466a}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:20px;
+}
+.card h3{color:#52728c;margin-bottom:15px}
+.value{font-size:28px;color:#0794d1;font-weight:bold}
+.sub{color:#66839a;margin-top:10px}
+.status{color:#07965c;font-weight:bold}
+.chart{
+ display:flex;
+ align-items:flex-end;
+ gap:8px;
+ height:230px;
+ padding:20px 5px 0;
+ border-bottom:2px solid #c5e5ff;
+ overflow-x:auto;
+}
+.bar-item{
+ min-width:25px;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+ align-items:center;
+ height:100%;
+}
+.bar{
+ width:70%;
+ min-width:12px;
+ background:linear-gradient(#55c6ed,#168fc9);
+ border-radius:6px 6px 0 0;
+}
+.bar-label{font-size:11px;margin-top:8px;color:#52728c}
+.bar-value{font-size:10px;margin-bottom:5px}
+.info{
+ background:#e1f3ff;
+ padding:18px;
+ border-radius:12px;
+ line-height:1.7;
+ color:#426984;
+}
+#message{text-align:center;margin-top:15px;color:#078bc5}
+footer{
+ background:#d9efff;
+ text-align:center;
+ padding:22px;
+ margin-top:35px;
+ color:#52728c;
+}
+@media(max-width:750px){
+ .grid{grid-template-columns:1fr}
+ input{width:100%;margin-bottom:10px}
+ button{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+    <a href="dashboard.html" id="backBtn" class="back-btn">
+        ← Back to Dashboard
+    </a>
+    <h1>🌍 WeatherGPT – Climate Analysis</h1>
+    <p>Understand weather patterns through historical data</p>
+</header>
+<div class="container">
+<div class="section">
+  <h2>Selected Dashboard Location</h2>
+  <p id="message">Loading climate analysis...</p>
+</div>
+ <div class="section">
+  <h2>Climate Overview</h2>
+  <div class="grid">
+   <div class="card">
+    <h3>Selected Location</h3>
+    <div class="value" id="location">--</div>
+    <p class="sub">Analysis location</p>
+   </div>
+   <div class="card">
+    <h3>Average Temperature</h3>
+    <div class="value" id="avgTemp">-- °C</div>
+    <p class="sub">30-day average</p>
+   </div>
+   <div class="card">
+    <h3>Total Rainfall</h3>
+    <div class="value" id="rainfall">-- mm</div>
+    <p class="sub">30-day rainfall</p>
+   </div>
+  </div>
+ </div>
+ <div class="section">
+  <h2>Temperature Trend – Last 30 Days</h2>
+  <div id="tempChart" class="chart"></div>
+ </div>
+ <div class="section">
+  <h2>Rainfall Analysis – Last 30 Days</h2>
+  <div id="rainChart" class="chart"></div>
+ </div>
+ <div class="section">
+  <h2>Climate Insights</h2>
+  <div class="grid">
+   <div class="card">
+    <h3>Highest Temperature</h3>
+    <div class="value" id="maxTemp">-- °C</div>
+   </div>
+   <div class="card">
+    <h3>Lowest Temperature</h3>
+    <div class="value" id="minTemp">-- °C</div>
+   </div>
+   <div class="card">
+    <h3>Rainy Days</h3>
+    <div class="value" id="rainyDays">--</div>
+   </div>
+  </div>
+ </div>
+ <div class="section">
+  <h2>Climate Summary</h2>
+  <div class="info" id="summary">
+   Search a location to generate its climate summary.
+  </div>
+ </div>
+ <div class="info">
+  <b>Note:</b> This module analyses recent historical weather data.
+  A 30-day snapshot is not the same as a long-term climate study.
+  Data availability depends on the weather data provider.
+ </div>
+</div>
+<footer>
+ © 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+async function getClimate() {
+    const message = document.getElementById("message");
+    // GET LOCATION FROM DASHBOARD URL
+    const params = new URLSearchParams(window.location.search);
+    const place = {
+        name: params.get("name"),
+        area: params.get("area") || "",
+        country: params.get("country") || "",
+        latitude: params.get("latitude"),
+        longitude: params.get("longitude")
+    };
+    // BACK TO DASHBOARD WITH SAME LOCATION
+    document.getElementById("backBtn").href =
+        params.toString()
+            ? "dashboard.html?" + params.toString()
+            : "dashboard.html";
+    if (
+        !place.name ||
+        place.latitude === null ||
+        place.longitude === null ||
+        !Number.isFinite(Number(place.latitude)) ||
+        !Number.isFinite(Number(place.longitude))
+    ) {
+        message.textContent =
+            "Please select a valid location from Dashboard first.";
+        return;
+    }
+    try {
+        const latitude = Number(place.latitude);
+        const longitude = Number(place.longitude);
+        message.textContent =
+            "Analysing climate data for " + place.name + "...";
+        const end = new Date();
+        end.setDate(end.getDate() - 5);
+        const start = new Date(end);
+        start.setDate(start.getDate() - 29);
+        const formatDate = date => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        };
+        const weatherURL =
+            `https://archive-api.open-meteo.com/v1/archive?latitude=${latitude}&longitude=${longitude}&start_date=${formatDate(start)}&end_date=${formatDate(end)}&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`;
+        const response = await fetch(weatherURL);
+        if (!response.ok) {
+            throw new Error("Weather API error");
+        }
+        const data = await response.json();
+        if (!data.daily || !data.daily.temperature_2m_mean) {
+            throw new Error("Historical data unavailable");
+        }
+        const daily = data.daily;
+        const temps = daily.temperature_2m_mean.filter(v => v !== null);
+        const maxTemps = daily.temperature_2m_max.filter(v => v !== null);
+        const minTemps = daily.temperature_2m_min.filter(v => v !== null);
+        const rains = daily.precipitation_sum.map(v => v ?? 0);
+        if (
+            temps.length === 0 ||
+            maxTemps.length === 0 ||
+            minTemps.length === 0
+        ) {
+            throw new Error("No temperature data available");
+        }
+        const average =
+            temps.reduce((a, b) => a + b, 0) / temps.length;
+        const totalRain =
+            rains.reduce((a, b) => a + b, 0);
+        const highest = Math.max(...maxTemps);
+        const lowest = Math.min(...minTemps);
+        const rainy =
+            rains.filter(v => v >= 1).length;
+        document.getElementById("location").textContent = place.name;
+        document.getElementById("avgTemp").textContent =
+            average.toFixed(1) + " °C";
+        document.getElementById("rainfall").textContent =
+            totalRain.toFixed(1) + " mm";
+        document.getElementById("maxTemp").textContent =
+            highest.toFixed(1) + " °C";
+        document.getElementById("minTemp").textContent =
+            lowest.toFixed(1) + " °C";
+        document.getElementById("rainyDays").textContent = rainy;
+        drawChart(
+            "tempChart",
+            daily.time,
+            daily.temperature_2m_mean,
+            "°C"
+        );
+        drawChart(
+            "rainChart",
+            daily.time,
+            daily.precipitation_sum,
+            "mm"
+        );
+        let tempText = "moderate";
+        if (average >= 30) {
+            tempText = "warm";
+        } else if (average < 20) {
+            tempText = "cool";
+        }
+        let rainText = "low";
+        if (totalRain >= 100) {
+            rainText = "high";
+        } else if (totalRain >= 30) {
+            rainText = "moderate";
+        }
+        document.getElementById("summary").innerHTML =
+            `<b>${place.name} Climate Summary:</b><br>
+            During the analysed 30-day period, the average temperature was
+            ${average.toFixed(1)} °C. The recorded rainfall total was
+            ${totalRain.toFixed(1)} mm, with ${rainy} rainy days.
+            The period was generally ${tempText}, with ${rainText} rainfall.`;
+        message.textContent =
+            "Climate analysis completed successfully!";
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            "Unable to load climate data. Please try again.";
+    }
+}
+function drawChart(id, dates, values, unit) {
+    const chart = document.getElementById(id);
+    chart.innerHTML = "";
+    const valid = values.filter(v => v !== null);
+    if (valid.length === 0) {
+        chart.textContent = "No chart data available.";
+        return;
+    }
+    const max = Math.max(...valid, 1);
+    values.forEach((value, index) => {
+        if (value === null) return;
+        const height = Math.max((value / max) * 150, 3);
+        const date = new Date(dates[index] + "T00:00:00");
+        const label =
+            date.getDate() + "/" + (date.getMonth() + 1);
+        const item = document.createElement("div");
+        item.className = "bar-item";
+        const number = document.createElement("span");
+        number.className = "bar-value";
+        number.textContent = Number(value).toFixed(0);
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = height + "px";
+        bar.title = Number(value).toFixed(1) + " " + unit;
+        const day = document.createElement("span");
+        day.className = "bar-label";
+        day.textContent = label;
+        item.append(number, bar, day);
+        chart.appendChild(item);
+    });
+}
+document.addEventListener("DOMContentLoaded", getClimate);
+</script>
+</body>
+</html>

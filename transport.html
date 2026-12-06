@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Transportation | WeatherGPT</title>
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #edf8ff;
+    color: #183650;
+}
+header {
+    background: #d9efff;
+    padding: 25px;
+    text-align: center;
+    position: relative;
+}
+header h1 {
+    color: #176b9b;
+    margin-bottom: 8px;
+}
+.container {
+    width: 92%;
+    max-width: 1100px;
+    margin: 25px auto;
+}
+.panel {
+    background: white;
+    padding: 22px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+h2 {
+    color: #176b9b;
+    margin-bottom: 15px;
+}
+label {
+    display: block;
+    font-weight: bold;
+    margin: 12px 0 7px;
+}
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #b8d9ed;
+    border-radius: 8px;
+    font-size: 15px;
+}
+button {
+    background: #1685c2;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 16px;
+}
+button:hover {
+    background: #08679e;
+}
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+#message {
+    margin-top: 15px;
+    color: #176b9b;
+    font-weight: bold;
+    line-height: 1.5;
+}
+#routeResult {
+    display: none;
+}
+#map {
+    width: 100%;
+    height: 430px;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+.info-card {
+    background: #edf8ff;
+    padding: 17px;
+    border-radius: 10px;
+}
+.info-card h3 {
+    color: #176b9b;
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+.info-card p {
+    font-size: 17px;
+    font-weight: bold;
+}
+.route-card {
+    background: #f5faff;
+    border: 2px solid #d4eafa;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 14px;
+}
+.route-card.best {
+    border: 2px solid #1685c2;
+    background: #eaf6ff;
+}
+.route-card h3 {
+    color: #176b9b;
+    margin-bottom: 10px;
+}
+.route-card p {
+    margin: 7px 0;
+    line-height: 1.5;
+}
+.status {
+    background: #fff6df;
+    padding: 14px;
+    border-radius: 9px;
+    margin-top: 12px;
+    line-height: 1.6;
+}
+.notice {
+    color: #536b7d;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+.legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+.legend span {
+    font-size: 14px;
+}
+.blue-dot, .grey-dot {
+    display: inline-block;
+    width: 24px;
+    height: 5px;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+.blue-dot {
+    background: #087ee8;
+}
+.grey-dot {
+    background: #888888;
+}
+.mode-note {
+    background: #edf8ff;
+    padding: 13px;
+    border-radius: 9px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+@media(max-width:600px) {
+    .container {
+        width: 95%;
+    }
+    #map {
+        height: 330px;
+    }
+}
+header {
+    position: relative;
+}.back-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    background: #d9efff;
+    color: #174568 !important;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #b8ddf5;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1000;
+}
+.back-btn:hover {
+    background: #bfe3ff;
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>Smart Transportation</h1>
+    <p>WeatherGPT – Intelligent Route Comparison System</p>
+   <a href="dashboard.html" class="back-btn" id="backBtn">
+    ← Back to Dashboard
+</a>
+</header>
+<div class="container">
+    <div class="panel">
+        <h2>Plan Your Journey</h2>
+        <label for="startCity">Starting Location</label>
+        <input type="text" id="startCity"
+        placeholder="Example: Salem">
+        <label for="endCity">Destination</label>
+        <input type="text" id="endCity"
+        placeholder="Example: Coimbatore">
+        <label for="transportMode">Transportation Mode</label>
+        <select id="transportMode">
+            <option value="car">🚗 Car</option>
+            <option value="bike">🏍️ Petrol Bike</option>
+            <option value="bus">🚌 Bus</option>
+            <option value="train">🚆 Train</option>
+        </select>
+        <button id="searchButton" onclick="planJourney()">
+            Find Best Route
+        </button>
+        <p id="message">
+            Enter your journey details to compare routes.
+        </p>
+    </div>
+    <div id="routeResult">
+        <div class="panel">
+            <h2>Journey Overview</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Starting Point</h3>
+                    <p id="startName">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Destination</h3>
+                    <p id="endName">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Transportation Mode</h3>
+                    <p id="selectedMode">-</p>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <h2>Route Map</h2>
+            <div class="legend">
+                <span>
+                    <i class="blue-dot"></i>
+                    Recommended Route
+                </span>
+                <span>
+                    <i class="grey-dot"></i>
+                    Alternative Routes
+                </span>
+            </div>
+            <div id="map"></div>
+            <p class="notice" id="mapNote"></p>
+        </div>
+        <div class="panel">
+            <h2>Best Recommended Route</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Distance</h3>
+                    <p id="bestDistance">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Estimated Travel Time</h3>
+                    <p id="bestDuration">-</p>
+                </div>
+            </div>
+            <div class="status" id="bestReason">
+                Best route information will appear here.
+            </div>
+        </div>
+        <div class="panel">
+            <h2>Route Comparison</h2>
+            <div id="routeCards"></div>
+        </div>
+        <div class="panel">
+            <h2>Destination Weather</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Temperature</h3>
+                    <p id="temperature">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Wind Speed</h3>
+                    <p id="wind">-</p>
+                </div>
+                <div class="info-card">
+                    <h3>Weather Condition</h3>
+                    <p id="weatherCondition">-</p>
+                </div>
+            </div>
+            <p class="notice">
+                Weather details represent the destination's current
+                conditions, not the entire route.
+            </p>
+        </div>
+        <div class="panel">
+            <h2>Road & Travel Conditions</h2>
+            <div class="status">
+                <p><b>Live Traffic:</b> Not verified.</p>
+                <p><b>Road Damage:</b> Live road condition data unavailable.</p>
+                <p><b>Construction:</b> Live roadwork and closure data unavailable.</p>
+                <p><b>Weather:</b> Destination weather displayed separately.</p>
+            </div>
+            <p class="notice">
+                Route selection is based on the distance and estimated
+                duration available for the selected transport mode.
+                Live traffic and road conditions are not included.
+            </p>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map;
+let routeLayers = [];
+const dashboardParams =
+    new URLSearchParams(window.location.search);
+const dashboardLocation = {
+    name: dashboardParams.get("name"),
+    area: dashboardParams.get("area") || "",
+    country: dashboardParams.get("country") || "",
+    latitude: dashboardParams.get("latitude"),
+    longitude: dashboardParams.get("longitude")
+};
+document.getElementById("backBtn").href =
+    dashboardParams.toString()
+        ? "dashboard.html?" + dashboardParams.toString()
+        : "dashboard.html";
+if (dashboardLocation.name) {
+    document.getElementById("startCity").value =
+        dashboardLocation.name;
+}
+// TRANSPORT MODE NAMES
+function getModeName(mode) {
+    const names = {
+        car: "🚗 Car",
+        bike: "🏍️ Petrol Bike",
+        bus: "🚌 Bus",
+        train: "🚆 Train"
+    };
+    return names[mode] || mode;
+}
+// LOCATION SEARCH
+async function getLocation(city) {
+    const response = await fetch(
+        "https://geocoding-api.open-meteo.com/v1/search?name="
+        + encodeURIComponent(city)
+        + "&count=1&language=en&format=json"
+    );
+    if (!response.ok) {
+        throw new Error("Location search failed.");
+    }
+    const data = await response.json();
+    if (!data.results || data.results.length === 0) {
+        throw new Error("Location not found: " + city);
+    }
+    return data.results[0];
+}
+// DISTANCE CALCULATION
+function calculateDistance(start, end) {
+    const earthRadius = 6371;
+    const lat1 = start.latitude * Math.PI / 180;
+    const lat2 = end.latitude * Math.PI / 180;
+    const deltaLat =
+        (end.latitude - start.latitude) * Math.PI / 180;
+    const deltaLon =
+        (end.longitude - start.longitude) * Math.PI / 180;
+    const a =
+        Math.sin(deltaLat / 2) ** 2
+        +
+        Math.cos(lat1) * Math.cos(lat2)
+        * Math.sin(deltaLon / 2) ** 2;
+    const c =
+        2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return earthRadius * c;
+}
+// INITIALIZE MAP
+function initializeMap(start, end) {
+    if (map) {
+        map.remove();
+    }
+    map = L.map("map");
+    L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Tiles © Esri",
+            maxZoom: 19
+        }
+    ).addTo(map);
+    L.marker([start.latitude, start.longitude])
+        .addTo(map)
+        .bindPopup("Starting Point: " + start.name);
+    L.marker([end.latitude, end.longitude])
+        .addTo(map)
+        .bindPopup("Destination: " + end.name);
+    routeLayers = [];
+}
+// FORMAT DURATION
+function formatDuration(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes =
+        Math.round((seconds % 3600) / 60);
+    if (hours === 0) {
+        return minutes + " minutes";
+    }
+    return hours + " hr " + minutes + " min";
+}
+// FORMAT DISTANCE
+function formatDistance(meters) {
+    return (meters / 1000).toFixed(1) + " km";
+}
+// FETCH CAR ROUTES
+async function getCarRoutes(start, end) {
+    const url =
+        "https://router.project-osrm.org/route/v1/driving/"
+        + start.longitude + "," + start.latitude
+        + ";"
+        + end.longitude + "," + end.latitude
+        + "?overview=full&geometries=geojson&alternatives=true&steps=false";
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error("Unable to fetch car routes.");
+    }
+    const data = await response.json();
+    if (
+        data.code !== "Ok"
+        || !data.routes
+        || data.routes.length === 0
+    ) {
+        throw new Error("No road routes found.");
+    }
+    return data.routes.map((route, index) => ({
+        name: "Route " + (index + 1),
+        distance: route.distance,
+        duration: route.duration,
+        geometry: route.geometry,
+        source: "OSRM road routing",
+        demo: false
+    }));
+}
+// FETCH PETROL BIKE ROUTE
+async function getBikeRoutes(start, end) {
+    /*
+       Uses the public OSRM driving road network
+       as an approximate motorcycle road estimate.
+
+       This is NOT a dedicated motorcycle profile.
+    */
+    const routes = await getCarRoutes(start, end);
+    return routes.map((route, index) => ({
+        ...route,
+        name: "Bike Route " + (index + 1),
+        duration: route.duration * 0.95,
+        source: "Approximate motorcycle travel estimate",
+        demo: true
+    }));
+}
+// CREATE DEMO ROUTE FOR BUS AND TRAIN
+function createDemoRoute(start, end, mode) {
+    const directDistance =
+        calculateDistance(start, end);
+    let averageSpeed;
+    let routeName;
+    if (mode === "bus") {
+        averageSpeed = 35;
+        routeName = "Illustrative Bus Route";
+    } else {
+        averageSpeed = 60;
+        routeName = "Illustrative Train Route";
+    }
+    /*
+       Bus and train route is a schematic line between
+       the selected locations, NOT an actual operator route.
+    */
+    const estimatedDistance = directDistance * 1.25;
+    const estimatedHours =
+        estimatedDistance / averageSpeed;
+    const estimatedSeconds =
+        estimatedHours * 3600;
+    const geometry = {
+        type: "LineString",
+        coordinates: [
+            [start.longitude, start.latitude],
+            [end.longitude, end.latitude]
+        ]
+    };
+    return [{
+        name: routeName,
+        distance: estimatedDistance * 1000,
+        duration: estimatedSeconds,
+        geometry: geometry,
+        source: "Illustrative demo calculation",
+        demo: true
+    }]
+}
+// DRAW ROUTES
+function displayRoutes(routes, start, end) {
+    initializeMap(start, end);
+    const sortedRoutes = [...routes].sort((a, b) => {
+        if (a.duration !== b.duration) {
+            return a.duration - b.duration;
+        }
+        return a.distance - b.distance;
+    });
+    const bestRoute = sortedRoutes[0];
+    // DRAW ALTERNATIVE ROUTES
+    sortedRoutes.slice(1).forEach(route => {
+        const layer = L.geoJSON(route.geometry, {
+            style: {
+                color: "#888888",
+                weight: 5,
+                opacity: 0.75
+            }
+        }).addTo(map);
+        routeLayers.push(layer);
+    });
+    // DRAW BEST ROUTE
+    const bestLayer = L.geoJSON(bestRoute.geometry, {
+        style: {
+            color: "#087ee8",
+            weight: 7,
+            opacity: 1,
+            dashArray: bestRoute.demo ? "10, 10" : null
+        }
+    }).addTo(map);
+    routeLayers.push(bestLayer);
+    const group = L.featureGroup(routeLayers);
+    map.fitBounds(group.getBounds(), {
+        padding: [25, 25]
+    });
+    return sortedRoutes;
+}
+// DISPLAY ROUTE CARDS
+function displayRouteCards(routes, mode) {
+    const container =
+        document.getElementById("routeCards");
+    container.innerHTML = "";
+    routes.forEach((route, index) => {
+        const isBest = index === 0;
+        const card = document.createElement("div");
+        card.className = isBest
+            ? "route-card best"
+            : "route-card";
+        const heading = document.createElement("h3");
+        heading.textContent = isBest
+            ? "⭐ Recommended " + route.name
+            : route.name;
+        const distance = document.createElement("p");
+        distance.textContent =
+            "Distance: " + formatDistance(route.distance);
+        const duration = document.createElement("p");
+        duration.textContent =
+            "Estimated Time: " + formatDuration(route.duration);
+        const source = document.createElement("p");
+        source.textContent =
+            "Data type: " + route.source;
+        const reason = document.createElement("p");
+        if (isBest) {
+            reason.textContent =
+                "Selected as the best available option based on estimated journey time.";
+        } else {
+            reason.textContent =
+                "Not selected because another returned route has a shorter estimated journey time.";
+        }
+        card.appendChild(heading);
+        card.appendChild(distance);
+        card.appendChild(duration);
+        card.appendChild(source);
+        card.appendChild(reason);
+        container.appendChild(card);
+    });
+}
+// DESTINATION WEATHER
+async function getDestinationWeather(latitude, longitude) {
+    const url =
+        "https://api.open-meteo.com/v1/forecast?latitude="
+        + latitude
+        + "&longitude="
+        + longitude
+        + "&current=temperature_2m,wind_speed_10m,precipitation,weather_code"
+        + "&timezone=auto";
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error("Weather information unavailable.");
+    }
+    const data = await response.json();
+    const current = data.current;
+    document.getElementById("temperature").innerText =
+        current.temperature_2m + " °C";
+    document.getElementById("wind").innerText =
+        current.wind_speed_10m + " km/h";
+    document.getElementById("weatherCondition").innerText =
+        getCondition(current.weather_code);
+}
+// WEATHER CONDITION
+function getCondition(code) {
+    if (code === 0) return "Clear Sky";
+    if ([1, 2, 3].includes(code)) return "Cloudy";
+    if ([45, 48].includes(code)) return "Fog";
+    if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+    if ([61, 63, 65, 66, 67, 80, 81, 82].incldes(code)) return "Rain";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "Snow";
+    if ([95, 96, 99].includes(code)) return "Thunderstorm";
+    return "Weather data available";
+}
+// MAIN JOURNEY FUNCTION
+async function planJourney() {
+    const startCity =
+        document.getElementById("startCity").value.trim();
+    const endCity =
+        document.getElementById("endCity").value.trim();
+    const mode =
+        document.getElementById("transportMode").value;
+    const message =
+        document.getElementById("message");
+    const button =
+        document.getElementById("searchButton");
+    // VALIDATE INPUTS
+    if (startCity === "" || endCity === "") {
+        message.innerText =
+            "Please enter both starting location and destination.";
+        return;
+    }
+    message.innerText =
+        "Searching locations and preparing route...";
+    button.disabled = true;
+    document.getElementById("routeResult").style.display = "none";
+    try {
+        // GET STARTING LOCATION
+        let start;
+        if (
+            dashboardLocation.name &&
+            startCity.toLowerCase() === dashboardLocation.name.toLowerCase() &&
+            dashboardLocation.latitude !== null &&
+            dashboardLocation.longitude !== null &&
+            Number.isFinite(Number(dashboardLocation.latitude)) &&
+            Number.isFinite(Number(dashboardLocation.longitude))
+        ) {
+            start = {
+                name: dashboardLocation.name,
+                latitude: Number(dashboardLocation.latitude),
+                longitude: Number(dashboardLocation.longitude)
+            };
+        } else {
+            start = await getLocation(startCity);
+        }
+        // GET DESTINATION
+        const end = await getLocation(endCity);
+        // GET ROUTES BASED ON SELECTED MODE
+        let routes = [];
+        if (mode === "car") {
+            message.innerText =
+                "Finding available car routes...";
+            routes = await getCarRoutes(start, end);
+        }
+        else if (mode === "bike") {
+            message.innerText 
+                "Calculating approximate petrol bike routes...";
+            routes = await getBikeRoutes(start, end);
+        }
+        else if (mode === "bus") {
+            message.innerText =
+                "Preparing illustrative bus journey...";
+            routes = createDemoRoute(start, end, "bus");
+        }
+        else if (mode === "train") {
+            message.innerText =
+                "Preparing illustrative train journey...";
+            routes = createDemoRoute(start, end, "train");
+        }
+        // DISPLAY JOURNEY INFORMATION
+        document.getElementById("startName").innerText =
+            start.name;
+        document.getElementById("endName").innerText =
+            end.name;
+        document.getElementById("selectedMode").innerText =
+            getModeName(mode);
+        // DISPLAY MAP
+        const sortedRoutes =
+            displayRoutes(routes, start, end);
+        const best = sortedRoutes[0];
+        // BEST ROUTE DETAILS
+        document.getElementById("bestDistance").innerText =
+            formatDistance(best.distance);
+        document.getElementById("bestDuration").innerText =
+            formatDuration(best.duration);
+        // RECOMMENDATION REASON
+        let reason = "";
+        if (mode === "car") {
+            reason =
+                "Recommended based on the shortest estimated travel time among the available OSRM road routes.";
+        }
+        else if (mode === "bike") {
+            reason =
+                "Approximate petrol bike journey estimate using the available road network. A dedicated motorcycle routing profile is not connected.";
+        }
+        else if (mode === "bus") {
+            reason =
+                "This is an illustrative bus journey estimate using an assumed average speed. It is not a verified bus service, timetable or stop-by-stop route.";
+        }
+        else if (mode === "train") {
+            reason =
+                "This is an illustrative train journey estimate using an assumed average speed. It is not a verified railway service, train number or timetable.";
+        }
+        document.getElementById("bestReason").innerText =
+            reason;
+        // ROUTE CARDS
+        displayRouteCards(sortedRoutes, mode);
+        // MAP NOTE
+        let mapNote = "";
+        if (mode === "car") {
+            mapNote =
+                "Blue line: recommended road route. Grey lines: other routes returned by OSRM.";
+        }
+        else if (mode === "bike") {
+            mapNote =
+                "Approximate road-network route using the OSRM driving profile. It does not verify motorcycle-specific road restrictions.";
+        }
+        else {
+            mapNote =
+                "Dashed blue line: illustrative demo connection between the selected locations. Actual bus/train tracks, stops and service routes are not verified.";
+        }
+        document.getElementById("mapNote").innerText =
+            mapNote;
+        // DESTINATION WEATHER
+        try {
+            await getDestinationWeather(
+                end.latitude,
+                end.longitude
+            );
+        }
+        catch (weatherError) {
+            document.getElementById("temperature").innerText =
+                "Unavailable";
+            document.getElementById("wind").innerText =
+                "Unavailable";
+            document.getElementById("weatherCondition").innerText =
+                "Unavailable";
+        }
+        // SHOW RESULTS
+        document.getElementById("routeResult").style.display =
+            "block";
+        message.innerText =
+            "Journey information prepared successfully for "
+            + getModeName(mode) + ".";
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 200);
+    }
+    catch (error) {
+        message.innerText =
+            error.message
+            + " Please check your internet connection and try again.";
+        console.error(error);
+    }
+    finally {
+        button.disabled = false;
+    }
+}
+// ENTER KEY SUPPORT
+document.getElementById("endCity").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            planJourney();
+        }
+    }
+);
+</script>
+</body>
+</html>

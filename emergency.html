@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Guide | WeatherGPT</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#edf8ff;color:#183650}
+header{background:#d9efff;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c2e3f8}
+.logo{font-size:23px;font-weight:bold;color:#164b70}
+.logo span{color:#168fc9}
+.back-btn{
+    text-decoration:none;
+    color:#087eaf;
+    background:#d9efff;
+    border:1px solid #159bd0;
+    padding:11px 20px;
+    border-radius:7px;
+    position:absolute;
+    top:20px;
+    right:7%;
+}
+
+.back-btn:hover{
+    background:#bfe3ff;
+}
+h1{text-align:center;color:#174665;font-size:35px;margin-bottom:12px}
+.intro{text-align:center;color:#55758e;line-height:1.7;margin-bottom:30px}
+.section{background:white;padding:28px;border:1px solid #c5e4f7;border-radius:16px;margin-bottom:25px}
+h2{color:#174665;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.card{background:#f4faff;border:1px solid #c5e4f7;border-radius:13px;padding:22px}
+.card h3{color:#087eaf;margin-bottom:13px}
+.card p,.card li{color:#55758e;line-height:1.7}
+.card ul{padding-left:20px}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.contact{background:#e8f6ff;padding:20px;border-radius:12px;text-align:center}
+.contact h3{color:#174665;margin-bottom:10px}
+.contact p{color:#168fc9;font-size:24px;font-weight:bold}
+.contact small{color:#55758e}
+.checklist label{display:block;padding:12px;color:#55758e;border-bottom:1px solid #e0edf6}
+.checklist input{margin-right:10px;accent-color:#159bd0}
+.notice{background:#fff3dd;border:1px solid #f3d9a5;padding:18px;border-radius:10px;color:#755b2c;line-height:1.7}
+footer{background:#d9efff;padding:22px;text-align:center;color:#55758e;margin-top:50px}
+@media(max-width:750px){
+.grid,.contact-grid{grid-template-columns:1fr}
+header{gap:15px;flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Weather<span>GPT</span></div>
+
+</header>
+<a href="dashboard.html" id="backBtn" class="back-btn">
+    ← Back to Dashboard
+</a>
+<div class="container">
+
+<h1>🚨 Emergency Guide</h1>
+<p class="intro">
+Stay informed and prepared with essential safety information
+for weather-related emergencies.
+</p>
+
+<div class="section">
+   <div class="section" style="text-align:center">
+    <h2>📍 Selected Dashboard Location</h2>
+    <p id="selectedLocation" style="color:#168fc9;font-weight:bold">
+        Loading location...
+    </p>
+</div> 
+<h2>Emergency Contact Numbers – India</h2>
+
+<div class="contact-grid">
+
+<div class="contact">
+<h3>National Emergency</h3>
+<p>112</p>
+<small>Emergency response</small>
+</div>
+
+<div class="contact">
+<h3>Fire & Rescue</h3>
+<p>101</p>
+<small>Fire emergency</small>
+</div>
+
+<div class="contact">
+<h3>Ambulance</h3>
+<p>108</p>
+<small>Medical emergency</small>
+</div>
+
+</div>
+</div>
+
+<div class="section">
+<h2>Weather Emergency Safety Guidelines</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>🌊 Flood Safety</h3>
+<ul>
+<li>Move to higher ground when authorities advise.</li>
+<li>Stay away from flooded roads and rivers.</li>
+<li>Never walk or drive through floodwater.</li>
+<li>Follow official evacuation instructions.</li>
+<li>Keep drinking water and essential supplies ready.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>🌀 Cyclone Safety</h3>
+<ul>
+<li>Follow official cyclone warnings.</li>
+<li>Secure loose outdoor objects if safe to do so.</li>
+<li>Stay indoors during severe weather.</li>
+<li>Keep emergency supplies accessible.</li>
+<li>Evacuate when instructed by authorities.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>⛈️ Thunderstorm Safety</h3>
+<ul>
+<li>Move indoors when thunder is heard.</li>
+<li>Stay away from isolated trees and open areas.</li>
+<li>Avoid using wired electrical devices during storms.</li>
+<li>Stay away from windows.</li>
+<li>Wait until the storm has passed before going outside.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>🌧️ Heavy Rain Safety</h3>
+<ul>
+<li>Monitor weather updates regularly.</li>
+<li>Avoid unnecessary travel during severe rain.</li>
+<li>Stay away from overflowing drains.</li>
+<li>Keep important documents protected.</li>
+<li>Follow local authority instructions.</li>
+</ul>
+</div>
+
+</div>
+</div>
+
+<div class="section">
+<h2>Emergency Preparedness Checklist</h2>
+
+<div class="checklist">
+<label><input type="checkbox"> Drinking water and essential food available</label>
+<label><input type="checkbox"> First-aid kit prepared</label>
+<label><input type="checkbox"> Mobile phone charged</label>
+<label><input type="checkbox"> Torch and spare batteries available</label>
+<label><input type="checkbox"> Important documents kept safely</label>
+<label><input type="checkbox"> Emergency contact numbers saved</label>
+<label><input type="checkbox"> Family emergency meeting point discussed</label>
+</div>
+
+</div>
+
+<div class="section">
+<h2>Important Emergency Instructions</h2>
+
+<div class="card">
+<ul>
+<li>Remain calm and follow verified emergency announcements.</li>
+<li>Do not spread unverified weather information.</li>
+<li>Help children, older adults and people who need assistance.</li>
+<li>Use official government channels for warnings and updates.</li>
+<li>Call emergency services when immediate assistance is needed.</li>
+</ul>
+</div>
+</div>
+
+<div class="notice">
+<strong>Important:</strong> This is an educational safety guide.
+For real emergencies, contact the appropriate emergency service
+and follow instructions from local authorities and disaster
+management officials.
+</div>
+
+</div>
+
+<footer>
+© 2026 WeatherGPT | Weather Intelligence Platform
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Get selected location from Dashboard URL
+    const params = new URLSearchParams(window.location.search);
+
+    const name = params.get("name");
+    const area = params.get("area") || "";
+    const country = params.get("country") || "";
+    const latitude = params.get("latitude");
+    const longitude = params.get("longitude");
+
+    const locationElement =
+        document.getElementById("selectedLocation");
+
+    const backBtn =
+        document.getElementById("backBtn");
+
+    // Display selected location
+    if (
+        name &&
+        latitude !== null &&
+        longitude !== null
+    ) {
+        locationElement.textContent =
+            name +
+            (area ? ", " + area : "") +
+            (country ? ", " + country : "");
+    } else {
+        locationElement.textContent =
+            "No location selected. Please select a location from Dashboard.";
+    }
+
+    // Return to Dashboard with the same location
+    if (backBtn) {
+        backBtn.href = params.toString()
+            ? "dashboard.html?" + params.toString()
+            : "dashboard.html";
+    }
+
+});
+</script>
+</body>
+</html>
